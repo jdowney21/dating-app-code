@@ -1,12 +1,13 @@
 import { Controller, Get } from '@nestjs/common';
 import { MatchesService } from './matches.service';
+import { CurrentUser } from '../common/decorators/current-user.decorator';
 
 @Controller('matches')
 export class MatchesController {
   constructor(private readonly matchesService: MatchesService) {}
 
   @Get()
-  findAll() {
-    return this.matchesService.findAll();
+  findMine(@CurrentUser() userId: string) {
+    return this.matchesService.findForUser(userId);
   }
 }

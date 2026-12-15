@@ -2,13 +2,14 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { MulterModule } from '@nestjs/platform-express';
 import { Video } from './video.entity';
+import { Block } from '../blocks/block.entity';
 import { VideosController } from './videos.controller';
 import { VideosService } from './videos.service';
 import { UploadService } from './upload.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Video]),
+    TypeOrmModule.forFeature([Video, Block]),
     MulterModule.register({ limits: { fileSize: 100 * 1024 * 1024 } }), // 100 MB
   ],
   controllers: [VideosController],

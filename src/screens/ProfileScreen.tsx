@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill, overflow: 'hidden',
   },
   scoreFill: { height: '100%', borderRadius: radius.pill },
-  scoreValue: { ...typography.label, color: colors.primary, fontWeight: '700', width: 44, textAlign: 'right' },
+  scoreValue: { ...typography.label, color: colors.primary, fontWeight: '700', minWidth: 64, textAlign: 'right' },
   section: { padding: spacing.lg },
   sectionLabel: { ...typography.h3, color: colors.textPrimary },
   interestRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

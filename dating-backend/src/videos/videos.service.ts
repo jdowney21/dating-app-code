@@ -1,6 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Not, Repository } from 'typeorm';
+import { Block } from '../blocks/block.entity';
 import { Video } from './video.entity';
 import { CreateVideoDto } from './dto/create-video.dto';
 
@@ -24,6 +25,8 @@ export class VideosService implements OnModuleInit {
   constructor(
     @InjectRepository(Video)
     private readonly videoRepo: Repository<Video>,
+    @InjectRepository(Block)
+    private readonly blockRepo: Repository<Block>,
   ) {}
 
   async onModuleInit() {
@@ -33,8 +36,18 @@ export class VideosService implements OnModuleInit {
     }
   }
 
-  findAll(): Promise<Video[]> {
-    return this.videoRepo.find({ order: { createdAt: 'DESC' } });
+  /** Feed for the current user, hiding anyone they blocked or who blocked them. */
+  async findAll(currentUserId: string): Promise<Video[]> {
+    const blocks = await this.blockRepo.find({
+      where: [{ blockerId: currentUserId }, { blockedId: currentUserId }],
+    });
+    const hidden = blocks.map((b) =>
+      b.blockerId === currentUserId ? b.blockedId : b.blockerId,
+    );
+    return this.videoRepo.find({
+      where: hidden.length ? { userId: Not(In(hidden)) } : {},
+      order: { createdAt: 'DESC' },
+    });
   }
 
   findByUser(userId: string): Promise<Video[]> {

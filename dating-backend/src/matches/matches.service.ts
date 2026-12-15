@@ -10,8 +10,11 @@ export class MatchesService {
     private readonly matchRepo: Repository<MatchEntity>,
   ) {}
 
-  findAll(): Promise<MatchEntity[]> {
-    return this.matchRepo.find({ order: { createdAt: 'DESC' } });
+  findForUser(userId: string): Promise<MatchEntity[]> {
+    return this.matchRepo.find({
+      where: [{ userId }, { matchedWith: userId }],
+      order: { createdAt: 'DESC' },
+    });
   }
 
   async createIfNotExists(userId: string, matchedWith: string): Promise<MatchEntity> {

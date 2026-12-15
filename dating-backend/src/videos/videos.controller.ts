@@ -16,8 +16,8 @@ export class VideosController {
   ) {}
 
   @Get()
-  findAll() {
-    return this.videosService.findAll();
+  findAll(@CurrentUser() userId: string) {
+    return this.videosService.findAll(userId);
   }
 
   @Get('user/:userId')
