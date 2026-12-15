@@ -4,7 +4,7 @@ import * as request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 
-// Requires a reachable Postgres (see .env.example / docker-compose.yml).
+// Uses Postgres if DB_HOST is set, otherwise a local SQLite file.
 describe('App (e2e)', () => {
   let app: INestApplication<App>;
 
