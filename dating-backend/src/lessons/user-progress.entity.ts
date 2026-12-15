@@ -1,7 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm';
 
 @Entity()
-export class MatchEntity {
+export class UserProgress {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -9,8 +9,8 @@ export class MatchEntity {
   userId: string;
 
   @Column()
-  matchedWith: string;
+  lessonId: string;
 
   @CreateDateColumn()
-  createdAt: Date;
+  completedAt: Date;
 }
