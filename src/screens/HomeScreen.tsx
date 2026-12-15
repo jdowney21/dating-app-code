@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, Button } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { getMatches } from '../api/api';
+import { getMatches, Match } from '../api/api';
 
 export default function HomeScreen() {
-  const [matches, setMatches] = useState([]);
-  const navigation = useNavigation();
+  const [matches, setMatches] = useState<Match[]>([]);
+  const navigation = useNavigation<{ navigate: (screen: 'Coach') => void }>();
 
   useEffect(() => {
     getMatches()
@@ -16,8 +16,8 @@ export default function HomeScreen() {
   return (
     <ScrollView style={styles.container}>
       <Text style={styles.title}>Your Matches</Text>
-      {matches.map((match, index) => (
-        <View key={index} style={styles.card}>
+      {matches.map((match) => (
+        <View key={match.id} style={styles.card}>
           <Text style={styles.name}>{match.name}</Text>
           <Text style={styles.bio}>{match.bio}</Text>
         </View>

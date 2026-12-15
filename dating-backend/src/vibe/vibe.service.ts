@@ -15,4 +15,11 @@ export class VibeService {
     const vibe = this.vibeRepository.create(data);
     return this.vibeRepository.save(vibe);
   }
+
+  findAll(recipientId?: number) {
+    return this.vibeRepository.find({
+      where: recipientId !== undefined ? { recipientId } : {},
+      order: { createdAt: 'DESC' },
+    });
+  }
 }

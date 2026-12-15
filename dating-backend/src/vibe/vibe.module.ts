@@ -4,7 +4,6 @@ import { VibeService } from './vibe.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import Vibe from './vibe.entity';
 
-
 @Module({
   imports: [TypeOrmModule.forFeature([Vibe])],
   controllers: [VibeController],

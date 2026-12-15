@@ -1,15 +1,28 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  COACH_PROVIDER,
+  CoachAdvice,
+  type CoachProvider,
+} from './coach-provider.interface';
+import { CoachRequestDto } from './dto/coach-request.dto';
 
 @Injectable()
 export class CoachService {
-  getAdvice(data) {
-    if (data.premium && data.vibeData) {
-      return {
-        advice: `Your vibe feedback shows flagged words: ${data.vibeData.join(', ')}. Adjust your tone and stay focused.`,
-      };
+  constructor(
+    @Inject(COACH_PROVIDER) private readonly provider: CoachProvider,
+  ) {}
+
+  getAdvice(body: CoachRequestDto): Promise<CoachAdvice> {
+    const message =
+      typeof body?.message === 'string' ? body.message.trim() : '';
+    if (!message) {
+      throw new BadRequestException('message is required');
     }
-    return {
-      advice: 'Reflect on what you enjoyed and what felt off. What would you change next time?',
-    };
+    const premium = body.premium === true;
+    return this.provider.getAdvice({
+      message,
+      premium,
+      vibeHistory: premium ? body.vibeHistory : undefined,
+    });
   }
 }

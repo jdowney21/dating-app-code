@@ -8,29 +8,24 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
-const OPENAI_API_KEY = process.env.EXPO_PUBLIC_OPENAI_API_KEY;
+import { askCoach, getCurrentUser, getVibes, CurrentUser } from '../api/api';
 
 export default function CoachScreen() {
   const [userInput, setUserInput] = useState('');
   const [coachResponse, setResponse] = useState('');
   const [loading, setLoading] = useState(false);
-  const [isPremiumUser, setIsPremiumUser] = useState(false);
-  const [vibeData, setVibeData] = useState([]);
+  const [user, setUser] = useState<CurrentUser | null>(null);
+  const [vibeHistory, setVibeHistory] = useState<string[]>([]);
 
-  // Fetch user role and vibe data
+  // Fetch user role and, for premium users, their vibe-check history
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const res = await fetch(`${API_URL}/users/me`);
-        const data = await res.json();
-        setIsPremiumUser(data.isPremium || false);
-
-        if (data.isPremium) {
-          const vibeRes = await fetch(`${API_URL}/vibe`);
-          const vibeJson = await vibeRes.json();
-          setVibeData(vibeJson);
+        const me = await getCurrentUser();
+        setUser(me);
+        if (me.isPremium) {
+          const vibes = await getVibes(me.id);
+          setVibeHistory(vibes.map((v) => v.message));
         }
       } catch (error) {
         console.error('Error fetching user or vibe data:', error);
@@ -46,33 +41,10 @@ export default function CoachScreen() {
     setLoading(true);
     setResponse('');
 
-    const systemPrompt = isPremiumUser
-      ? `You are an AI dating coach. Use this vibe check data: ${JSON.stringify(
-          vibeData
-        )}. Give constructive feedback and suggest how to improve based on past interactions.`
-      : `You are a friendly dating coach. Offer advice based on this one message only. Do not refer to vibe check history.`;
-
-    const messages = [
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userInput },
-    ];
-
     try {
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${OPENAI_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: 'gpt-3.5-turbo',
-          messages,
-        }),
-      });
-
-      const json = await res.json();
-      const aiReply = json.choices?.[0]?.message?.content;
-      setResponse(aiReply || 'No helpful advice was generated.');
+      const premium = user?.isPremium ?? false;
+      const { advice } = await askCoach(userInput, premium, premium ? vibeHistory : undefined);
+      setResponse(advice || 'No helpful advice was generated.');
     } catch (err) {
       console.error('AI Coach error:', err);
       setResponse('Error contacting AI coach.');

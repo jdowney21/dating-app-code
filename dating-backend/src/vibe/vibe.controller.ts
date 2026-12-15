@@ -1,5 +1,11 @@
-// src/vibe/vibe.controller.ts
-import { Controller, Post, Body } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Query,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { VibeService } from './vibe.service';
 import { CreateVibeDto } from './dto/create-vibe.dto';
 
@@ -10,5 +16,13 @@ export class VibeController {
   @Post()
   create(@Body() createVibeDto: CreateVibeDto) {
     return this.vibeService.create(createVibeDto);
+  }
+
+  @Get()
+  findAll(
+    @Query('recipientId', new ParseIntPipe({ optional: true }))
+    recipientId?: number,
+  ) {
+    return this.vibeService.findAll(recipientId);
   }
 }

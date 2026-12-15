@@ -6,4 +6,4 @@ async function bootstrap() {
   app.enableCors(); // Allow requests from your mobile app
   await app.listen(3000);
 }
-bootstrap();
+void bootstrap();
