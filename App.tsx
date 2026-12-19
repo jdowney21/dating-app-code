@@ -13,6 +13,10 @@ import CoachScreen from './src/screens/CoachScreen';
 import ConversationScreen from './src/screens/ConversationScreen';
 import LessonDetailScreen from './src/screens/LessonDetailScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
+import ReadinessAssessmentScreen from './src/screens/ReadinessAssessmentScreen';
+import GrowthDashboardScreen from './src/screens/GrowthDashboardScreen';
+import RelationshipPreferencesScreen from './src/screens/RelationshipPreferencesScreen';
+import ConsentSettingsScreen from './src/screens/ConsentSettingsScreen';
 import { colors } from './src/theme/colors';
 import { createStackNavigator } from '@react-navigation/stack';
 
@@ -46,6 +50,11 @@ function CoachNavigator() {
     <CoachStack.Navigator screenOptions={{ headerShown: false }}>
       <CoachStack.Screen name="CoachMain" component={CoachScreen} />
       <CoachStack.Screen name="LessonDetail" component={LessonDetailScreen} />
+      {/* Relationship readiness: reachable only when the backend flags are on. */}
+      <CoachStack.Screen name="GrowthDashboard" component={GrowthDashboardScreen} />
+      <CoachStack.Screen name="ReadinessAssessment" component={ReadinessAssessmentScreen} />
+      <CoachStack.Screen name="RelationshipPreferences" component={RelationshipPreferencesScreen} />
+      <CoachStack.Screen name="ConsentSettings" component={ConsentSettingsScreen} />
     </CoachStack.Navigator>
   );
 }

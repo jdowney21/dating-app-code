@@ -11,6 +11,7 @@ import { apiClient } from '../api/client';
 import { LessonCard } from '../components/LessonCard';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { useLessons } from '../hooks/useLessons';
+import { useFeatureFlags } from '../hooks/useFeatureFlags';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { typography } from '../theme/typography';
@@ -37,6 +38,7 @@ export default function CoachScreen() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const { lessons, progress, markComplete } = useLessons();
+  const { isOn } = useFeatureFlags();
 
   const handleSend = async () => {
     const trimmed = input.trim();
@@ -134,6 +136,20 @@ export default function CoachScreen() {
         </KeyboardAvoidingView>
       ) : (
         <ScrollView contentContainerStyle={styles.learnContent} showsVerticalScrollIndicator={false}>
+          {/* Relationship readiness entry point (feature-flagged; off by default) */}
+          {isOn('growth.dashboard') && (
+            <TouchableOpacity
+              style={styles.growCard}
+              onPress={() => navigation.navigate('GrowthDashboard')}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.growTitle}>Grow: reflect on how you date</Text>
+              <Text style={styles.growText}>
+                Private questions, goals and check-ins. No scores, and nothing is shared with matches.
+              </Text>
+            </TouchableOpacity>
+          )}
+
           {/* Progress bar */}
           <View style={styles.progressCard}>
             <Text style={styles.progressLabel}>
@@ -196,6 +212,13 @@ const styles = StyleSheet.create({
   sendBtn: { backgroundColor: colors.primary, borderRadius: radius.pill, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   sendLabel: { ...typography.label, color: colors.white, fontWeight: '600' },
   learnContent: { padding: spacing.lg },
+  growCard: {
+    backgroundColor: colors.white, borderRadius: radius.md,
+    padding: spacing.lg, marginBottom: spacing.lg,
+    borderWidth: 1.5, borderColor: colors.primary,
+  },
+  growTitle: { ...typography.h3, color: colors.textPrimary },
+  growText: { ...typography.label, color: colors.textSecondary, marginTop: spacing.xs },
   progressCard: {
     backgroundColor: colors.white, borderRadius: radius.md,
     padding: spacing.lg, marginBottom: spacing.lg,

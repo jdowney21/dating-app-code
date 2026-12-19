@@ -7,6 +7,8 @@ import { VideoThumbnail } from '../components/VideoThumbnail';
 import { VideoUploadButton } from '../components/VideoUploadButton';
 import { useCurrentUser } from '../hooks/useCurrentUser';
 import { useVideoFeed } from '../hooks/useVideoFeed';
+import { useFeatureFlags } from '../hooks/useFeatureFlags';
+import { useNavigation } from '@react-navigation/native';
 import { Video } from '../types/video.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
@@ -25,6 +27,8 @@ const INTENT_LABELS: Record<string, string> = {
 export default function ProfileScreen() {
   const { user } = useCurrentUser();
   const { videos } = useVideoFeed();
+  const { isOn } = useFeatureFlags();
+  const navigation = useNavigation<any>();
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
 
@@ -87,6 +91,18 @@ export default function ProfileScreen() {
         </View>
       )}
 
+      {/* Private growth tools (feature-flagged; off by default) */}
+      {isOn('growth.dashboard') && (
+        <TouchableOpacity
+          style={styles.growthCard}
+          onPress={() => navigation.navigate('Coach', { screen: 'GrowthDashboard' })}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.growthTitle}>Your growth</Text>
+          <Text style={styles.growthText}>Private reflections and goals. Only you can see this.</Text>
+        </TouchableOpacity>
+      )}
+
       {/* Interests */}
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>Interests</Text>
@@ -133,6 +149,12 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
+  growthCard: {
+    marginHorizontal: spacing.lg, marginTop: spacing.lg, padding: spacing.lg,
+    backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
+  },
+  growthTitle: { ...typography.h3, color: colors.textPrimary },
+  growthText: { ...typography.label, color: colors.textSecondary, marginTop: spacing.xs },
   banner: { paddingTop: spacing.xxl + spacing.lg, paddingBottom: spacing.xxl },
   bannerContent: { alignItems: 'center' },
   avatarWrap: { position: 'relative', marginBottom: spacing.md },

@@ -12,13 +12,36 @@ import { RelationshipAssessment } from './entities/relationship-assessment.entit
 import { AssessmentResponse } from './entities/assessment-response.entity';
 import { QUESTION_BANK, QUESTION_BANK_VERSION } from './question-bank';
 import { SaveResponseDto } from './dto/save-response.dto';
-import { diffSummaries, summarizeAssessment } from './readiness-summary';
+import {
+  CategorySummary,
+  diffSummaries,
+  summarizeAssessment,
+} from './readiness-summary';
+
 import {
   decryptOptional,
   encryptOptional,
 } from '../common/crypto/field-encryption';
 import { ConsentService } from '../consent/consent.service';
 import { AuditService } from '../audit/audit.service';
+
+export interface ReadinessSummary {
+  status: 'not_started' | 'in_progress' | 'completed';
+  assessmentId: string | null;
+  progress: { answered: number; total: number };
+  categories: CategorySummary[];
+  history: {
+    id: string;
+    status: string;
+    startedAt: Date;
+    completedAt: Date | null;
+  }[];
+  changes: ReturnType<typeof diffSummaries>;
+  note: string;
+}
+
+const SUMMARY_NOTE =
+  'These reflect what you told us, in your own words. They are not scores or a diagnosis.';
 
 @Injectable()
 export class ReadinessService implements OnModuleInit {
@@ -194,7 +217,7 @@ export class ReadinessService implements OnModuleInit {
   }
 
   /** Per-category self-described summary, progress and changes over time. */
-  async summary(userId: string) {
+  async summary(userId: string): Promise<ReadinessSummary> {
     const all = await this.assessments.find({
       where: { userId },
       order: { startedAt: 'DESC' },
@@ -203,9 +226,12 @@ export class ReadinessService implements OnModuleInit {
     if (!latest)
       return {
         status: 'not_started',
+        assessmentId: null,
+        progress: { answered: 0, total: 0 },
         categories: [],
         history: [],
         changes: [],
+        note: SUMMARY_NOTE,
       };
     const categories = await this.summarize(userId, latest);
     const completed = all.filter((a) => a.status === 'completed');
@@ -230,7 +256,7 @@ export class ReadinessService implements OnModuleInit {
         completedAt: a.completedAt,
       })),
       changes,
-      note: 'These reflect what you told us, in your own words. They are not scores or a diagnosis.',
+      note: SUMMARY_NOTE,
     };
   }
 }
