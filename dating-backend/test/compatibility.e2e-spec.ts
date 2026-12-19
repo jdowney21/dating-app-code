@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { createApp, synthUser } from './helpers/app';
+import { createApp, expectSameFeed, synthUser } from './helpers/app';
 
 type User = ReturnType<typeof synthUser>;
 
@@ -88,7 +88,7 @@ describe('Compatibility in shadow mode (e2e)', () => {
     ).toHaveLength(0);
     process.env.FEATURE_FLAGS = SHADOW_ON;
     const on = await viewer.get('/videos').expect(200);
-    expect(on.body).toEqual(off.body);
+    expectSameFeed(off.body, on.body);
     // A must-have difference never hides the candidate.
     expect(
       on.body.some((v: { userId: string }) => v.userId === candidate.id),

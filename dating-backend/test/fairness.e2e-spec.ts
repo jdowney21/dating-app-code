@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { createApp, synthUser } from './helpers/app';
+import { createApp, expectSameFeed, synthUser } from './helpers/app';
 
 const ALL_ON =
   'readiness.assessment,growth.dashboard,coach.reflections,analytics.relationship,compatibility.shadow';
@@ -103,7 +103,7 @@ describe('Fairness: matching visibility (e2e)', () => {
     process.env.FEATURE_FLAGS = ALL_ON;
     const on = await viewer.get('/videos').expect(200);
 
-    expect(on.body).toEqual(off.body);
+    expectSameFeed(off.body, on.body);
     const visible = new Set(on.body.map((v: { userId: string }) => v.userId));
     for (const id of ids) expect(visible.has(id)).toBe(true);
   });

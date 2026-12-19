@@ -1,5 +1,7 @@
 # Implementation Roadmap
 
+> **Status update (branch `feature/relationship-readiness`):** the consent ledger, audit log, feature flags, field encryption and migrations (part of Phase 0) are built, along with the Phase 3 analytics engine (metadata only), Phase 4A private insights (coach reflections + growth dashboard), Phase 4C compatibility (shadow mode) and Phase 4B public profile insights (behind a disabled flag). All of it is merged with the Relationship Readiness plan. **Still outstanding:** real authentication (the core of Phase 0), Phases 1, 2 and 5. See [../relationship-readiness-implementation-plan.md](../relationship-readiness-implementation-plan.md).
+
 Effort is given in developer-weeks for one experienced full-stack developer working with AI assistance. Treat it as a planning estimate, not a commitment.
 
 ## 1. Recommended order

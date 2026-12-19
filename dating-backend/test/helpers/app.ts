@@ -33,3 +33,18 @@ export function synthUser(app: INestApplication) {
       request(server).post('/consent').set(h).send({ purpose, granted }),
   };
 }
+
+/**
+ * Feed regression check that tolerates videos other test files insert in
+ * parallel between the two requests: every item of `before` must appear in
+ * `after`, unchanged and in the same relative order.
+ */
+export function expectSameFeed(
+  before: { id: string }[],
+  after: { id: string }[],
+) {
+  const ids = new Set(before.map((v) => v.id));
+  const common = after.filter((v) => ids.has(v.id));
+  if (JSON.stringify(common) !== JSON.stringify(before))
+    throw new Error('Feed changed between requests');
+}
