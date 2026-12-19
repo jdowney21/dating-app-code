@@ -17,6 +17,7 @@ import ReadinessAssessmentScreen from './src/screens/ReadinessAssessmentScreen';
 import GrowthDashboardScreen from './src/screens/GrowthDashboardScreen';
 import RelationshipPreferencesScreen from './src/screens/RelationshipPreferencesScreen';
 import ConsentSettingsScreen from './src/screens/ConsentSettingsScreen';
+import InsightsPreviewScreen from './src/screens/InsightsPreviewScreen';
 import { colors } from './src/theme/colors';
 import { createStackNavigator } from '@react-navigation/stack';
 
@@ -55,6 +56,7 @@ function CoachNavigator() {
       <CoachStack.Screen name="ReadinessAssessment" component={ReadinessAssessmentScreen} />
       <CoachStack.Screen name="RelationshipPreferences" component={RelationshipPreferencesScreen} />
       <CoachStack.Screen name="ConsentSettings" component={ConsentSettingsScreen} />
+      <CoachStack.Screen name="InsightsPreview" component={InsightsPreviewScreen} />
     </CoachStack.Navigator>
   );
 }

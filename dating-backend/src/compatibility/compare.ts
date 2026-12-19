@@ -111,8 +111,8 @@ function compareOne(
     ...base,
     status: 'different',
     explanation: mustHave
-      ? `This matters a lot to at least one of you, and you see ${dim.topic} differently. It may be worth talking about early.`
-      : `You see ${dim.topic} differently. Many couples handle differences like this by talking them through.`,
+      ? `You have different expectations around ${dim.topic}, and it matters a lot to at least one of you. This may be worth discussing early.`
+      : `You have different expectations around ${dim.topic}. This may be worth discussing.`,
     mustHaveDiffers: mustHave,
   };
 }

@@ -298,6 +298,14 @@ export default function GrowthDashboardScreen() {
         {data.hiddenSections.length ? (
           <Button label="Show hidden sections" variant="secondary" onPress={showAll} />
         ) : null}
+        {isOn('insights.public') ? (
+          <Button
+            label="Profile clues"
+            variant="secondary"
+            onPress={() => navigation.navigate('InsightsPreview')}
+            style={styles.smallButton}
+          />
+        ) : null}
         <Button
           label="Privacy choices"
           variant="secondary"

@@ -78,6 +78,24 @@ export class RelationshipAnalyticsService implements OnModuleInit {
     return this.compute(userId);
   }
 
+  /**
+   * Latest stored metrics, newest first per key, no recomputation. Used when
+   * someone ELSE views a profile, so viewing never triggers analysis.
+   */
+  async storedMetrics(userId: string, maxAgeDays = 30) {
+    const rows = await this.metrics.find({
+      where: {
+        userId,
+        computedAt: MoreThan(new Date(Date.now() - maxAgeDays * DAY)),
+      },
+      order: { computedAt: 'DESC' },
+    });
+    const latest = new Map<string, ReciprocityMetric>();
+    for (const r of rows)
+      if (!latest.has(r.metricKey)) latest.set(r.metricKey, r);
+    return [...latest.values()];
+  }
+
   /** Previous stored value of a metric (before the latest), for change detection. */
   async previous(userId: string, key: MetricKey) {
     const rows = await this.metrics.find({

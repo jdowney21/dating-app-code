@@ -89,3 +89,32 @@ export const getReflections = (): Promise<ReflectionsResponse> =>
 
 export const dismissReflection = (id: string): Promise<void> =>
   apiClient.post(`/coach/reflections/${id}/dismiss`).then(() => undefined);
+
+// ── Profile insights (flag insights.public; off by default) ───────────
+export interface InsightPreview {
+  indicators: {
+    key: string;
+    label: string;
+    source: 'declared' | 'activity';
+    explanation: string;
+    eligible: boolean;
+    state: 'not_published' | 'published' | 'hidden';
+  }[];
+  unavailable: { key: string; label: string; reason: string }[];
+  note: string;
+}
+
+export const getInsightPreview = (): Promise<InsightPreview> =>
+  apiClient.get<InsightPreview>('/insights/me/preview').then((r) => r.data);
+
+export const publishInsights = (keys: string[]): Promise<InsightPreview> =>
+  apiClient.post<InsightPreview>('/insights/me/publish', { keys }).then((r) => r.data);
+
+export const hideInsight = (key: string): Promise<InsightPreview> =>
+  apiClient.post<InsightPreview>('/insights/me/hide', { key }).then((r) => r.data);
+
+export const appealInsight = (key: string, message?: string): Promise<unknown> =>
+  apiClient.post('/insights/me/appeal', { key, message }).then((r) => r.data);
+
+export const removeAllInsights = (): Promise<void> =>
+  apiClient.delete('/insights/me').then(() => undefined);

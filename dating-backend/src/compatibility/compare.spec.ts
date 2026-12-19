@@ -65,6 +65,30 @@ describe('comparePreferences', () => {
     );
   });
 
+  it('produces the explanation examples from the product spec', () => {
+    const r = comparePreferences(
+      [
+        p('independence', 'high'),
+        p('communication_frequency', 'daily'),
+        p('personal_space', 'lots'),
+      ],
+      [
+        p('independence', 'high'),
+        p('communication_frequency', 'daily'),
+        p('personal_space', 'little'),
+      ],
+    );
+    expect(dim(r, 'independence').explanation).toContain(
+      'You both value maintaining independent hobbies',
+    );
+    expect(dim(r, 'communication_frequency').explanation).toBe(
+      'You both prefer consistent communication throughout the week.',
+    );
+    expect(dim(r, 'personal_space').explanation).toBe(
+      'You have different expectations around personal space. This may be worth discussing.',
+    );
+  });
+
   it('only one side answering is unknown, not different', () => {
     const r = comparePreferences([p('conflict_style', 'talk_now')], []);
     expect(dim(r, 'conflict_style').status).toBe('unknown');
