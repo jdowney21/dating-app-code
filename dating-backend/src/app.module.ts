@@ -22,6 +22,7 @@ import { ModelVersionsModule } from './model-versions/model-versions.module';
 import { ReadinessModule } from './readiness/readiness.module';
 import { PreferencesModule } from './preferences/preferences.module';
 import { GrowthModule } from './growth/growth.module';
+import { RelationshipAnalyticsModule } from './relationship-analytics/relationship-analytics.module';
 
 @Module({
   imports: [
@@ -47,6 +48,7 @@ import { GrowthModule } from './growth/growth.module';
     ReadinessModule,
     PreferencesModule,
     GrowthModule,
+    RelationshipAnalyticsModule,
   ],
 })
 export class AppModule implements NestModule {

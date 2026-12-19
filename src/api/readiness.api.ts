@@ -74,3 +74,18 @@ export const deleteGoal = (id: string): Promise<void> =>
 
 export const createCheckin = (energy: number, note?: string): Promise<BurnoutCheckin> =>
   apiClient.post<BurnoutCheckin>('/growth/checkins', { energy, note }).then((r) => r.data);
+
+// ── Coach reflections ──────────────────────────────────────────────────
+export interface ReflectionsResponse {
+  items: { id: string; templateKey: string; text: string; why: string }[];
+  usesMessagePatterns: boolean;
+  unavailable: { key: string; reason: string }[];
+  note: string;
+}
+
+/** Generates any new private reflections, then returns the active ones. */
+export const getReflections = (): Promise<ReflectionsResponse> =>
+  apiClient.get<ReflectionsResponse>('/coach/reflections').then((r) => r.data);
+
+export const dismissReflection = (id: string): Promise<void> =>
+  apiClient.post(`/coach/reflections/${id}/dismiss`).then(() => undefined);

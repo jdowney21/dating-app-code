@@ -8,12 +8,15 @@ import {
   createCheckin,
   createGoal,
   deleteGoal,
+  dismissReflection,
+  getReflections,
   getDashboard,
   setConsent,
   setHiddenSections,
   updateGoal,
 } from '../api/readiness.api';
 import { GrowthDashboard, isGated } from '../types/readiness.types';
+import { useFeatureFlags } from '../hooks/useFeatureFlags';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { typography } from '../theme/typography';
@@ -37,15 +40,25 @@ export default function GrowthDashboardScreen() {
   const [data, setData] = useState<GrowthDashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [goalText, setGoalText] = useState('');
+  const [whyOpen, setWhyOpen] = useState<string | null>(null);
+  const [whyText, setWhyText] = useState<Record<string, string>>({});
+  const { isOn } = useFeatureFlags();
+  const reflectionsOn = isOn('coach.reflections');
 
   const load = useCallback(async () => {
     try {
+      if (reflectionsOn) {
+        // Generates new reflections (only for sustained patterns); optional.
+        await getReflections()
+          .then((r) => setWhyText(Object.fromEntries(r.items.map((i) => [i.id, i.why]))))
+          .catch(() => undefined);
+      }
       setData(await getDashboard());
       setError(null);
     } catch {
       setError('Could not load your dashboard.');
     }
-  }, []);
+  }, [reflectionsOn]);
 
   useFocusEffect(
     useCallback(() => {
@@ -225,7 +238,20 @@ export default function GrowthDashboardScreen() {
         {section('reflections', <>
           {reflections.length ? (
             reflections.map((r) => (
-              <Text key={r.id} style={styles.bullet}>• {r.text}</Text>
+              <View key={r.id} style={styles.reflection}>
+                <Text style={styles.body}>{r.text}</Text>
+                <View style={styles.reflectionActions}>
+                  {whyText[r.id] ? (
+                    <TouchableOpacity onPress={() => setWhyOpen(whyOpen === r.id ? null : r.id)}>
+                      <Text style={styles.hide}>Why am I seeing this?</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                  <TouchableOpacity onPress={() => act(() => dismissReflection(r.id))}>
+                    <Text style={styles.hide}>Dismiss</Text>
+                  </TouchableOpacity>
+                </View>
+                {whyOpen === r.id ? <Text style={styles.muted}>{whyText[r.id]}</Text> : null}
+              </View>
             ))
           ) : (
             <Text style={styles.muted}>No reflections yet.</Text>
@@ -329,4 +355,6 @@ const styles = StyleSheet.create({
   energyActive: { borderColor: colors.primary, backgroundColor: '#FFF0F3' },
   energyNum: { ...typography.label, fontSize: 15, color: colors.textPrimary },
   changeRow: { marginBottom: spacing.sm },
+  reflection: { marginBottom: spacing.md },
+  reflectionActions: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.xs },
 });
