@@ -45,6 +45,8 @@ export function ConsentToggle({ item, onChange }: ConsentToggleProps) {
         disabled={!item.available}
         onValueChange={handle}
         trackColor={{ true: colors.primary, false: colors.border }}
+        thumbColor={colors.white}
+        {...({ activeThumbColor: colors.white } as object)}
       />
     </View>
   );
