@@ -15,6 +15,12 @@ import { LessonsModule } from './lessons/lessons.module';
 import { BlocksModule } from './blocks/blocks.module';
 import { ReportsModule } from './reports/reports.module';
 import { BehaviorModule } from './behavior/behavior.module';
+import { FeatureFlagsModule } from './feature-flags/feature-flags.module';
+import { AuditModule } from './audit/audit.module';
+import { ConsentModule } from './consent/consent.module';
+import { ModelVersionsModule } from './model-versions/model-versions.module';
+import { ReadinessModule } from './readiness/readiness.module';
+import { PreferencesModule } from './preferences/preferences.module';
 
 @Module({
   imports: [
@@ -32,6 +38,13 @@ import { BehaviorModule } from './behavior/behavior.module';
     BlocksModule,
     ReportsModule,
     BehaviorModule,
+    // Relationship readiness (all capabilities behind feature flags, off by default)
+    FeatureFlagsModule,
+    AuditModule,
+    ConsentModule,
+    ModelVersionsModule,
+    ReadinessModule,
+    PreferencesModule,
   ],
 })
 export class AppModule implements NestModule {
