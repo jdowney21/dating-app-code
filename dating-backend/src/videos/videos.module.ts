@@ -6,10 +6,12 @@ import { Block } from '../blocks/block.entity';
 import { VideosController } from './videos.controller';
 import { VideosService } from './videos.service';
 import { UploadService } from './upload.service';
+import { CompatibilityModule } from '../compatibility/compatibility.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Video, Block]),
+    CompatibilityModule,
     MulterModule.register({ limits: { fileSize: 100 * 1024 * 1024 } }), // 100 MB
   ],
   controllers: [VideosController],
